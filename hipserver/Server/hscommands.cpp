@@ -86,7 +86,7 @@ ICommand *ICommand::ParseMessage(hartip_msg_t *request, IResponseSender *sender,
 uint32_t TPCommand::s_currentTransaction = 1;
 
 TPCommand::TPCommand(uint8_t *data, uint16_t byteCount, uint16_t seqNumber, IResponseSender *responseSender, bool_t noMessResponse) : ICommand(responseSender, seqNumber, noMessResponse),
-																						   m_tppduStore(data), m_tppdu(m_tppduStore), isDM(FALSE)
+																						   m_tppduStore(data), m_tppdu(m_tppduStore), savedDeviceStatus(0), isDM(FALSE)
 {
 	//check minimal TPPDU size
 	if(byteCount < cMinimumTPPDULengthShortFrame)
@@ -132,7 +132,7 @@ TPCommand::TPCommand(uint8_t *data, uint16_t byteCount, uint16_t seqNumber, IRes
 }
 
 TPCommand::TPCommand(TpPduStore tppdustore, IResponseSender *responseSender, bool_t noMessResponse) : ICommand(responseSender, -1, noMessResponse),
-																			   m_tppduStore(tppdustore), m_tppdu(m_tppduStore), isDM(FALSE)
+																			   m_tppduStore(tppdustore), m_tppdu(m_tppduStore), savedDeviceStatus(0), isDM(FALSE)
 {
 	uint16_t commandNumber = m_tppdu.CmdNum();
 	m_isSrvrCommand = IsCmdHandledByServer(commandNumber);
