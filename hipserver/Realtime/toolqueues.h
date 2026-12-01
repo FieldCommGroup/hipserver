@@ -51,6 +51,7 @@ using namespace std;
 #define QOPEN_FLAG_RDWR	       O_RDWR
 
 #define QSLEEP                 1	/* queue reading sleep time in ms between reads */
+#define QSEND_TIMEOUT_MS       100	/* longest a send to a full queue may wait, in ms */
 
 /***** Server-APP Message constants *****/
 /* Length (in bytes) of the various fields of the Server-APP msg header */
@@ -116,6 +117,7 @@ void close_mqueues(void);
 void open_appcom(bool isServer, char *instance /* returned */);
 errVal_t create_mqueues(mqueue_usage_t usage = MQUSAGE_APP);// set arg to false if called from device APP
 errVal_t snd_msg_to_Q(mqd_t mq, void *p_rxMsg);
+errVal_t snd_msg_to_Q_timed(mqd_t mq, void *p_msg, int timeoutMs);
 errVal_t rcv_msg_from_Q(mqd_t mq, void *p_msg, mqueue_blocking_t blocking);
 
 #endif /* _TOOLQUEUES_H_ */
