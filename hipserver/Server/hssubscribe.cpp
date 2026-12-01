@@ -535,9 +535,9 @@ bool_t SubscribesTable::IsNeedSend(TpPdu *tppdu, SubscriptionFlags flags)
   {
     return TRUE;
   }
-  if(flags.deviceSpecificCommands == 1 && ((128 <= command && command <= 253) 
-                                       || (64768 <= command && command <= 65023))
-                                       || (64512 <= command && command <= 64767) )
+  if(flags.deviceSpecificCommands == 1 && ((128 <= command && command <= 253)
+                                       || (64768 <= command && command <= 65023)
+                                       || (64512 <= command && command <= 64767)))
   {
     return TRUE;
   }
