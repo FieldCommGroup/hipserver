@@ -374,7 +374,9 @@ errVal_t snd_msg_to_app(AppMsg *p_txMsg)
     dbgp_intfc("\n===================\n");
     dbgp_intfc("Server sending msg to APP\n");
 
-    errval = snd_msg_to_Q(mqDesc, p_txMsg);
+    // bounded wait: the request queue holds only a few messages and nothing
+    // drains it when no APP is attached
+    errval = snd_msg_to_Q_timed(mqDesc, p_txMsg, QSEND_TIMEOUT_MS);
     if (errval != NO_ERROR)
     {
       print_to_both(p_toolLogPtr, "Failed to send msg to APP\n");

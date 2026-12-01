@@ -371,6 +371,75 @@ errVal_t snd_msg_to_Q(mqd_t mq, void *p_msg)
 }
 
 /**
+ * snd_msg_to_Q_timed(): like snd_msg_to_Q(), but gives up when the queue stays
+ * full for timeoutMs milliseconds instead of blocking forever.
+ *
+ * The queues are opened blocking and hold only MAX_QUEUE_LEN messages. With no
+ * APP attached (or a stalled one) nothing drains the request queue, so a plain
+ * mq_send() would park the calling thread for good -- and the caller may be
+ * holding the server tables semaphore.
+ *
+ * RETURN:
+ *         NO_ERROR for success, or LINUX_ERROR (errno is ETIMEDOUT when the
+ *         queue stayed full)
+ */
+errVal_t snd_msg_to_Q_timed(mqd_t mq, void *p_msg, int timeoutMs)
+{
+  errVal_t errval = NO_ERROR;
+
+  do
+  {
+    if (p_msg == NULL)
+    {
+      errval = POINTER_ERROR;
+      print_to_both(p_toolLogPtr, "NULL pointer passed to %s\n",
+          "snd_msg_to_Q_timed");
+      break;
+    }
+
+    if (mq == LINUX_ERROR)
+    {
+      errval = MQ_INVALID_PARAM_ERROR;
+      break;
+    }
+
+    struct timespec deadline;
+    clock_gettime(CLOCK_REALTIME, &deadline);
+    deadline.tv_sec  += timeoutMs / 1000;
+    deadline.tv_nsec += (long)(timeoutMs % 1000) * 1000000L;
+    if (deadline.tv_nsec >= 1000000000L)
+    {
+      deadline.tv_sec  += 1;
+      deadline.tv_nsec -= 1000000000L;
+    }
+
+    int status;
+    do
+    {
+      status = mq_timedsend(mq, (char*) p_msg, sizeof_msg(mq), 0, &deadline);
+    } while (LINUX_ERROR == status && EINTR == errno); // signals are routine here
+
+    if (LINUX_ERROR == status)
+    {
+      errval = LINUX_ERROR;
+      if (ETIMEDOUT == errno)
+      {
+        print_to_both(p_toolLogPtr,
+                      "Queue full for %d ms, message not sent\n", timeoutMs);
+      }
+      else
+      {
+        print_to_both(p_toolLogPtr,
+                      "System error (%d) in mq_timedsend()\n", errno);
+      }
+      break;
+    }
+  } while (false);
+
+  return errval;
+}
+
+/**
  * rcv_msg_from_Q(): retrieve message from the queue
 
  * RETURN:

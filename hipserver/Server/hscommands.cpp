@@ -368,7 +368,25 @@ errVal_t TPCommand::Execute()
 					// add message to request table, used to match responses from a device
 					m_txMsg.transaction = m_transactionNumber;
 					add_request_to_table(m_txMsg.transaction, this);
-					snd_msg_to_app(&m_txMsg);
+					errval = snd_msg_to_app(&m_txMsg);
+					if (errval != NO_ERROR)
+					{
+						// The APP is absent or not draining its queue. Do not wait for
+						// it while holding the server tables: forget the request and
+						// answer the client with "device busy".
+						remove_command_from_table(this);
+						m_tppdu.ProcessErrResponse(RC_BUSY);
+						// Not SendMessage(): for command 0 it would parse identity
+						// data out of what is now an error response.
+						m_isResponse = TRUE;
+						hartip_msg_t busyMsg;
+						CreateMessage(busyMsg);
+						if (!m_noMessResponse && m_resSender != NULL)
+						{
+							m_resSender->SendResponse(&busyMsg);
+						}
+						m_isProcessed = TRUE;
+					}
 				}
 			}
 			m_txMsg.setDmMsg(0); // #62
