@@ -132,8 +132,11 @@ void HandlerMessages::Run()
 			if (!isValid)
 			{
 				print_to_both(p_toolLogPtr, "Client session invalid!!\n");
-				// ProcessInvalidSession();
-				// continue;
+				// No session (and so no TLS/PSK authentication) for this connection: do not execute
+				// anything. RemoveCurrentSession() also releases the per-port connection count, which
+				// ProcessInvalidSession() does not.
+				RemoveCurrentSession();
+				continue;
 			}
 			dbgp_hs("Current Session #%d\n", m_currentSession->GetSessionNumber());
 		}
