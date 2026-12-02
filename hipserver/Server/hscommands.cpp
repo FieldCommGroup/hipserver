@@ -736,6 +736,11 @@ int TPCommand::process_cmd546()
 	}
 
 	const int keyLenBytes = pPdu[0];
+	if (keyLenBytes > maxKeyValueLen)
+	{ // the request is only known to hold maxKeyValueLen key bytes, and dataSize below must not wrap
+		m_tppdu.ProcessErrResponse(RC_TOO_LRG);
+		return STS_OK;
+	}
 	string keyValue;
 	for (long i = 1; i <= keyLenBytes; ++i)
 	{
